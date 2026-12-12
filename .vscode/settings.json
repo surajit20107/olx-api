@@ -1,0 +1,6 @@
+{
+    "codeium.enableCodeLens": false,
+    "editor.tabSize": 2,
+    "editor.formatOnSave": true,
+    "editor.formatOnType": true,
+}
