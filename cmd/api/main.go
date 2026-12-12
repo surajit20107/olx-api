@@ -15,7 +15,7 @@ func main() {
 		w.Write([]byte(`{"status":"ok"}`))
 	})
 
-	server := http.Server {
+	server := &http.Server {
 		Addr: ":3000",
 		Handler: mux,
 		ReadTimeout: time.Second * 10,
