@@ -1,4 +1,3 @@
-// package olxapi
 package main
 
 import (
