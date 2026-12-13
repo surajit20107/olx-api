@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/surajit20107/olx-api/internal/config"
+	"github.com/surajit20107/olx-api/internal/handlers"
 )
 
 func main() {
@@ -17,11 +18,7 @@ func main() {
 	mux := http.NewServeMux() // Create a new ServeMux to handle HTTP requests
 
 	// Define a health check endpoint
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok"}`))
-	})
+	mux.HandleFunc("GET /healthz", handlers.HealthHandler)
 
 	server := &http.Server {
 		Addr: ":" + cfg.Port,
