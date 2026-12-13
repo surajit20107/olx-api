@@ -11,22 +11,20 @@ type Config struct {
 	Env  string
 }
 
-func MustLoadConfig() Config {
+func MustLoadConfig() *Config {
 	godotenv.Load()
 
 	port := os.Getenv("PORT")
 	if port == "" {
-		// port = "8080"
 		panic("PORT environment variable is not set")
 	}
 
 	env := os.Getenv("ENV")
 	if env == "" {
-		// env = "development"
 		panic("ENV environment variable is not set")
 	}
 
-	return Config{
+	return &Config {
 		Port: port,
 		Env:  env,
 	}
