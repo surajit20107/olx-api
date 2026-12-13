@@ -4,20 +4,17 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"time"
 
-	"github.com/joho/godotenv"
+	"github.com/surajit20107/olx-api/internal/config"
 )
 
 func main() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Error loading .env file")
-	}
+	// Load configuration from environment variables
+	cfg := config.MustLoadConfig()
 
 	fmt.Println("Starting server...")
-	mux := http.NewServeMux()
+	mux := http.NewServeMux() // Create a new ServeMux to handle HTTP requests
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -26,14 +23,14 @@ func main() {
 	})
 
 	server := &http.Server {
-		Addr: ":" + os.Getenv("PORT"),
+		Addr: ":" + cfg.Port,
 		Handler: mux,
 		ReadTimeout: time.Second * 10,
 		WriteTimeout: time.Second * 30,
 		IdleTimeout: time.Second * 60,
 	}
 
-	log.Printf("server is listening on %s", server.Addr)
+	log.Printf("server is listening on: %s", server.Addr)
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatalf("Server Failed: %v", err)
 	}
