@@ -16,6 +16,7 @@ func main() {
 	fmt.Println("Starting server...")
 	mux := http.NewServeMux() // Create a new ServeMux to handle HTTP requests
 
+	// Define a health check endpoint
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
