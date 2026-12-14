@@ -9,12 +9,12 @@ import (
 )
 
 type listing struct {
-	ID          string
-	Title       string
-	Description string
-	Price       string
-	City        string
-	CreatedAt   time.Time
+	ID          string    `json:"id"`
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	Price       string    `json:"price"`
+	City        string    `json:"city"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
 func GetListingsHandler(db *sql.DB) http.HandlerFunc {
