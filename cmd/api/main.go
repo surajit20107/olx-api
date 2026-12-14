@@ -21,8 +21,8 @@ func main() {
 	}
 
 	fmt.Println(("Database connected successfully..."))
-	fmt.Println(("Starting server..."))
-	
+	fmt.Println(("Starting olx server..."))
+
 	mux := http.NewServeMux() // Create a new ServeMux to handle HTTP requests
 
 	// Define a health check endpoint
