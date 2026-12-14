@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/surajit20107/olx-api/internal/config"
+	"github.com/surajit20107/olx-api/internal/db"
 	"github.com/surajit20107/olx-api/internal/handlers"
 )
 
@@ -14,7 +15,14 @@ func main() {
 	// Load configuration from environment variables
 	cfg := config.MustLoadConfig()
 
-	fmt.Println("Starting server...")
+	_, err := db.ConnectDatabase(cfg.DatabaseUrl)
+	if err != nil {
+		log.Fatalf("Failed to connect to database: %v", err)
+	}
+
+	fmt.Println(("Database connected successfully..."))
+	fmt.Println(("Starting server..."))
+	
 	mux := http.NewServeMux() // Create a new ServeMux to handle HTTP requests
 
 	// Define a health check endpoint
