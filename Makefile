@@ -16,3 +16,11 @@ prod_build:
 # deploy command will trigger prod_build command then run the binary
 deploy: prod_build
 	./bin/api
+
+# apply the migrations to the database
+migrate-up:
+	@go run ./cmd/migrate up
+
+# roll back the last migration
+migrate-down:
+	@go run ./cmd/migrate down
