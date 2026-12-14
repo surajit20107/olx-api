@@ -1,5 +1,5 @@
 # list of commands
-.PHONY: dev_build run prod_build deploy
+.PHONY: dev_build run prod_build deploy migrate-up migrate-down
 
 # dev_build command will build the binary for development
 dev_build:
