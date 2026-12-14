@@ -15,7 +15,7 @@ func main() {
 	// Load configuration from environment variables
 	cfg := config.MustLoadConfig()
 
-	_, err := db.ConnectDatabase(cfg.DatabaseUrl)
+	db, err := db.ConnectDatabase(cfg.DatabaseUrl)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
@@ -27,14 +27,14 @@ func main() {
 
 	// api endpoints
 	mux.HandleFunc("GET /healthz", handlers.HealthHandler)
-	mux.HandleFunc("GET /listings", handlers.GetListingsHandler)
+	mux.HandleFunc("GET /listings", handlers.GetListingsHandler(db))
 
-	server := &http.Server {
-		Addr: ":" + cfg.Port,
-		Handler: mux,
-		ReadTimeout: time.Second * 10,
+	server := &http.Server{
+		Addr:         ":" + cfg.Port,
+		Handler:      mux,
+		ReadTimeout:  time.Second * 10,
 		WriteTimeout: time.Second * 30,
-		IdleTimeout: time.Second * 60,
+		IdleTimeout:  time.Second * 60,
 	}
 
 	log.Printf("server is listening on: %s", server.Addr)
