@@ -23,6 +23,7 @@ func main() {
 	fmt.Println(("Database connected successfully..."))
 	fmt.Println(("Starting olx server..."))
 
+	// Create a new ListingsHandler with the database connection
 	listingHandler := handlers.NewListingsHandler(db)
 
 	// Create a new ServeMux to handle HTTP requests
