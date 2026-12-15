@@ -17,10 +17,19 @@ type listing struct {
 	CreatedAt   time.Time `json:"created_at"`
 }
 
+type ListingsHandler struct {
+	db *sql.DB
+}
+
+func NewListingsHandler(db *sql.DB) *ListingsHandler {
+	return &ListingsHandler{
+		db: db,
+	}
+}
+
 // fetch listings from db
-func GetListingsHandler(db *sql.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		rows, err := db.Query(
+func (lh ListingsHandler) GetListingsHandler(w http.ResponseWriter, r *http.Request) {
+		rows, err := lh.db.Query(
 			`SELECT id, title, description, price, city, created_at
 			FROM listings
 			ORDER BY created_at DESC
@@ -63,21 +72,19 @@ func GetListingsHandler(db *sql.DB) http.HandlerFunc {
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode(listings)
 	}
-}
 
 // delete a listing from db
-func DeleteListingHandler(db *sql.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
+func (lh ListingsHandler) DeleteListingHandler(w http.ResponseWriter, r *http.Request) {
 		// Get the listing ID from the URL path
 		id := r.PathValue("id")
 		
-		_, err := db.Exec("DELETE FROM listings WHERE id = $1", id)
+		_, err := lh.db.Exec("DELETE FROM listings WHERE id = $1", id)
 		if err != nil {
 			log.Printf("Error deleting listing: %v", err)
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
-
+		
 		w.WriteHeader(http.StatusNoContent)
-	}
+	
 }
