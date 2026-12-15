@@ -17,6 +17,7 @@ type listing struct {
 	CreatedAt   time.Time `json:"created_at"`
 }
 
+// fetch listings from db
 func GetListingsHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.Query(
@@ -61,5 +62,22 @@ func GetListingsHandler(db *sql.DB) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode(listings)
+	}
+}
+
+// delete a listing from db
+func DeleteListingHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Get the listing ID from the URL path
+		id := r.PathValue("id")
+		
+		_, err := db.Exec("DELETE FROM listings WHERE id = $1", id)
+		if err != nil {
+			log.Printf("Error deleting listing: %v", err)
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
 	}
 }

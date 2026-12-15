@@ -28,6 +28,7 @@ func main() {
 	// api endpoints
 	mux.HandleFunc("GET /healthz", handlers.HealthHandler)
 	mux.HandleFunc("GET /listings", handlers.GetListingsHandler(db))
+	mux.HandleFunc("DELETE /listings/{id}", handlers.DeleteListingHandler(db))
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
