@@ -11,6 +11,7 @@ import (
 	"github.com/surajit20107/olx-api/internal/config"
 	"github.com/surajit20107/olx-api/internal/db"
 	"github.com/surajit20107/olx-api/internal/handlers"
+	"github.com/surajit20107/olx-api/internal/middleware"
 )
 
 func main() {
@@ -41,9 +42,11 @@ func main() {
 	mux.HandleFunc("GET /listings", listingHandler.List)
 	mux.HandleFunc("DELETE /listings/{id}", listingHandler.Delete)
 
+	middlewareHandler := middleware.RequestId(mux)
+
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      mux,
+		Handler:      middlewareHandler,
 		ReadTimeout:  time.Second * 10,
 		WriteTimeout: time.Second * 30,
 		IdleTimeout:  time.Second * 60,

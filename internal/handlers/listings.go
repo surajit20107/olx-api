@@ -8,6 +8,10 @@ import (
 	"time"
 )
 
+const (
+	requestID = "X-Request-ID"
+)
+
 type listing struct {
 	ID          string    `json:"id"`
 	Title       string    `json:"title"`
@@ -33,6 +37,7 @@ func NewListingsHandler(db *sql.DB, logger *slog.Logger) *ListingsHandler {
 func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 	// request scoped context
 	ctx := r.Context()
+	requestId := ctx.Value(requestID).(string)
 
 	rows, err := lh.db.QueryContext(ctx,
 		`SELECT id, title, description, price, city, created_at
@@ -41,7 +46,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 			LIMIT 50`)
 
 	if err != nil {
-		lh.logger.Error("Error fetching listings", "error", err)
+		lh.logger.Error("Error fetching listings", "request_id", requestId, "error", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -57,7 +62,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 
 		// Scan the row into the listing struct
 		if err := rows.Scan(&l.ID, &l.Title, &l.Description, &l.Price, &l.City, &l.CreatedAt); err != nil {
-			lh.logger.Error("Error scanning row", "error", err)
+			lh.logger.Error("Error scanning row", "request_id", requestId, "error", err)
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
@@ -68,7 +73,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	// Check for any errors that occurred during iteration
 	if err := rows.Err(); err != nil {
-		lh.logger.Error("Error iterating rows", "error", err)
+		lh.logger.Error("Error iterating rows", "request_id", requestId, "error", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -82,13 +87,14 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 func (lh ListingsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	// request scoped context
 	ctx := r.Context()
-
+	requestId := ctx.Value(requestID).(string)
 	// Get the listing ID from the URL path
 	id := r.PathValue("id")
 
 	_, err := lh.db.ExecContext(ctx, `DELETE FROM listings WHERE id = $1`, id)
+
 	if err != nil {
-		lh.logger.Error("Error deleting listing", "listing_id", id, "error", err)
+		lh.logger.Error("Error deleting listing", "listing_id", id, "request_id", requestId, "error", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
