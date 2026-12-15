@@ -28,7 +28,7 @@ func NewListingsHandler(db *sql.DB) *ListingsHandler {
 }
 
 // fetch listings from db
-func (lh ListingsHandler) GetListingsHandler(w http.ResponseWriter, r *http.Request) {
+func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 		rows, err := lh.db.Query(
 			`SELECT id, title, description, price, city, created_at
 			FROM listings
@@ -74,7 +74,7 @@ func (lh ListingsHandler) GetListingsHandler(w http.ResponseWriter, r *http.Requ
 	}
 
 // delete a listing from db
-func (lh ListingsHandler) DeleteListingHandler(w http.ResponseWriter, r *http.Request) {
+func (lh ListingsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		// Get the listing ID from the URL path
 		id := r.PathValue("id")
 		
@@ -84,7 +84,7 @@ func (lh ListingsHandler) DeleteListingHandler(w http.ResponseWriter, r *http.Re
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
-		
+
 		w.WriteHeader(http.StatusNoContent)
 	
 }

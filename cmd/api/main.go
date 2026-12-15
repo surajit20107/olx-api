@@ -23,15 +23,15 @@ func main() {
 	fmt.Println(("Database connected successfully..."))
 	fmt.Println(("Starting olx server..."))
 
-	lh := handlers.NewListingsHandler(db)
+	listingHandler := handlers.NewListingsHandler(db)
 
 	// Create a new ServeMux to handle HTTP requests
 	mux := http.NewServeMux()
 
 	// api endpoints
 	mux.HandleFunc("GET /healthz", handlers.HealthHandler)
-	mux.HandleFunc("GET /listings", lh.GetListingsHandler)
-	mux.HandleFunc("DELETE /listings/{id}", lh.DeleteListingHandler)
+	mux.HandleFunc("GET /listings", listingHandler.List)
+	mux.HandleFunc("DELETE /listings/{id}", listingHandler.Delete)
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
