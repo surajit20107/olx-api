@@ -3,7 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
-	"log"
+	"log/slog"
 	"net/http"
 	"time"
 )
@@ -18,12 +18,14 @@ type listing struct {
 }
 
 type ListingsHandler struct {
-	db *sql.DB
+	db     *sql.DB
+	logger *slog.Logger
 }
 
-func NewListingsHandler(db *sql.DB) *ListingsHandler {
+func NewListingsHandler(db *sql.DB, logger *slog.Logger) *ListingsHandler {
 	return &ListingsHandler{
-		db: db,
+		db:     db,
+		logger: logger,
 	}
 }
 
@@ -39,7 +41,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 			LIMIT 50`)
 
 	if err != nil {
-		log.Printf("Error executing query: %v", err)
+		lh.logger.Error("Error fetching listings", "error", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -55,7 +57,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 
 		// Scan the row into the listing struct
 		if err := rows.Scan(&l.ID, &l.Title, &l.Description, &l.Price, &l.City, &l.CreatedAt); err != nil {
-			log.Printf("Error scanning row: %v", err)
+			lh.logger.Error("Error scanning row", "error", err)
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
@@ -66,7 +68,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	// Check for any errors that occurred during iteration
 	if err := rows.Err(); err != nil {
-		log.Printf("Error iterating over rows: %v", err)
+		lh.logger.Error("Error iterating rows", "error", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -86,7 +88,7 @@ func (lh ListingsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	_, err := lh.db.ExecContext(ctx, `DELETE FROM listings WHERE id = $1`, id)
 	if err != nil {
-		log.Printf("Error deleting listing: %v", err)
+		lh.logger.Error("Error deleting listing", "listing_id", id, "error", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}

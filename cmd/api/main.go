@@ -3,7 +3,9 @@ package main
 import (
 	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/surajit20107/olx-api/internal/config"
@@ -20,11 +22,16 @@ func main() {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		AddSource: true,
+		Level: slog.LevelInfo,
+	}))
+
 	fmt.Println(("Database connected successfully..."))
 	fmt.Println(("Starting olx server..."))
 
 	// Create a new ListingsHandler with the database connection
-	listingHandler := handlers.NewListingsHandler(db)
+	listingHandler := handlers.NewListingsHandler(db, logger)
 
 	// Create a new ServeMux to handle HTTP requests
 	mux := http.NewServeMux()
