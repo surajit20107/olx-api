@@ -49,7 +49,7 @@ func main() {
 		IdleTimeout:  time.Second * 60,
 	}
 
-	log.Printf("server is listening on: %s", server.Addr)
+	log.Printf("Server started on port: %s", server.Addr)
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatalf("Server Failed: %v", err)
 	}
