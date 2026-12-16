@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/surajit20107/olx-api/internal/httpx"
 	"github.com/surajit20107/olx-api/internal/middleware"
 )
@@ -15,7 +16,7 @@ type listing struct {
 	ID          string    `json:"id"`
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
-	Price       string    `json:"price"`
+	Price       int64     `json:"price"`
 	City        string    `json:"city"`
 	CreatedAt   time.Time `json:"created_at"`
 }
@@ -100,4 +101,35 @@ func (lh ListingsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	requestId := middleware.GetRequestIdFromContext(ctx)
+
+	var reqBody listing
+	if err := json.NewDecoder(r.Body).Decode(&reqBody); err != nil {
+		lh.logger.Error("Error parsing request body", "request_id", requestId, "error", err)
+		httpx.Error(w, http.StatusBadRequest, "invalid request", httpx.CodeMalformedJSON)
+		return
+	}
+
+	row := lh.db.QueryRowContext(ctx, `
+	INSERT INTO listings (title, description, price, city)
+	VALUES ($1, $2, $3, $4) RETURNING id`,
+	reqBody.Title, reqBody.Description, reqBody.Price, reqBody.City)
+
+	var createdListingID string
+
+	if err := row.Scan(&createdListingID); err != nil {
+		lh.logger.Error("Error creating listing", "request_id", requestId, "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "internal server error", httpx.CodeInternalError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	_ = json.NewEncoder(w).Encode(map[string]string{
+		"id": createdListingID,
+	})
 }

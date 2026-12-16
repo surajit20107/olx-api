@@ -40,6 +40,7 @@ func main() {
 	// api endpoints
 	mux.HandleFunc("GET /healthz", handlers.HealthHandler)
 	mux.HandleFunc("GET /listings", listingHandler.List)
+	mux.HandleFunc("POST /listings", listingHandler.Create)
 	mux.HandleFunc("DELETE /listings/{id}", listingHandler.Delete)
 
 	middlewareHandler := middleware.RequestId(mux)
