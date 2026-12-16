@@ -46,7 +46,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		lh.logger.Error("Error fetching listings", "request_id", requestId, "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "Something went wrong", "internal_error")
+		httpx.Error(w, http.StatusInternalServerError, "Something went wrong", httpx.CodeInternalError)
 		return
 	}
 
@@ -62,7 +62,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 		// Scan the row into the listing struct
 		if err := rows.Scan(&l.ID, &l.Title, &l.Description, &l.Price, &l.City, &l.CreatedAt); err != nil {
 			lh.logger.Error("Error scanning row", "request_id", requestId, "error", err)
-			httpx.Error(w, http.StatusInternalServerError, "Something went wrong", "internal_error")
+			httpx.Error(w, http.StatusInternalServerError, "Something went wrong", httpx.CodeInternalError)
 			return
 		}
 
@@ -73,7 +73,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 	// Check for any errors that occurred during iteration
 	if err := rows.Err(); err != nil {
 		lh.logger.Error("Error iterating rows", "request_id", requestId, "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "Something went wrong", "internal_error")
+		httpx.Error(w, http.StatusInternalServerError, "Something went wrong", httpx.CodeInternalError)
 		return
 	}
 
@@ -95,7 +95,7 @@ func (lh ListingsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		lh.logger.Error("Error deleting listing", "listing_id", id, "request_id", requestId, "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "Something went wrong", "internal_error")
+		httpx.Error(w, http.StatusInternalServerError, "Something went wrong", httpx.CodeInternalError)
 		return
 	}
 

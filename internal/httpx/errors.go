@@ -5,6 +5,18 @@ import (
 	"net/http"
 )
 
+const (
+	CodeInvalidID        string = "invalid_id"
+	CodeInternalError    string = "internal_error"
+	CodeNotFound         string = "not_found"
+	CodeMalformedJSON    string = "malformed_json"
+	CodeValidationFailed string = "validation_failed"
+	CodeUnauthorized     string = "unauthorized"
+	CodeForbidden        string = "forbidden"
+	CodeConflict         string = "conflict"
+	CodeRateLimited      string = "rate_limited"
+)
+
 /**
 Error Envelop:
 {
@@ -29,8 +41,8 @@ func Error(w http.ResponseWriter, statusCode int, message string, customCode str
 	w.WriteHeader(statusCode)
 	_ = json.NewEncoder(w).Encode(errorEnvelop{
 		Error: errorPayload{
-			Code: customCode,
 			Message: message,
+			Code:    customCode,
 		},
 	})
 }
