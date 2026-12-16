@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/surajit20107/olx-api/internal/httpx"
 	"github.com/surajit20107/olx-api/internal/middleware"
 )
