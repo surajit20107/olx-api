@@ -5,18 +5,22 @@ import (
 	"net/http"
 )
 
-type ErrorCode string
+type errorCode string
 
-const (
-	CodeInvalidID        ErrorCode = "invalid_id"
-	CodeInternalError    ErrorCode = "internal_error"
-	CodeNotFound         ErrorCode = "not_found"
-	CodeMalformedJSON    ErrorCode = "malformed_json"
-	CodeValidationFailed ErrorCode = "validation_failed"
-	CodeUnauthorized     ErrorCode = "unauthorized"
-	CodeForbidden        ErrorCode = "forbidden"
-	CodeConflict         ErrorCode = "conflict"
-	CodeRateLimited      ErrorCode = "rate_limited"
+type ErrorCode struct {
+	value errorCode
+}
+
+var (
+	CodeInvalidID        = ErrorCode{errorCode("invalid_id")}
+	CodeInternalError    = ErrorCode{errorCode("internal_error")}
+	CodeNotFound         = ErrorCode{errorCode("not_found")}
+	CodeMalformedJSON    = ErrorCode{errorCode("malformed_json")}
+	CodeValidationFailed = ErrorCode{errorCode("validation_failed")}
+	CodeUnauthorized     = ErrorCode{errorCode("unauthorized")}
+	CodeForbidden        = ErrorCode{errorCode("forbidden")}
+	CodeConflict         = ErrorCode{errorCode("conflict")}
+	CodeRateLimited      = ErrorCode{errorCode("rate_limited")}
 )
 
 /**
@@ -34,17 +38,18 @@ type errorEnvelop struct {
 }
 
 type errorPayload struct {
-	Code    ErrorCode `json:"code"`
-	Message string    `json:"message"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
 }
 
-func Error(w http.ResponseWriter, statusCode int, message string, customCode ErrorCode) {
+func Error(w http.ResponseWriter, statusCode int, message string, code ErrorCode) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
+
 	_ = json.NewEncoder(w).Encode(errorEnvelop{
 		Error: errorPayload{
 			Message: message,
-			Code:    customCode,
+			Code:    string(code.value),
 		},
 	})
 }
