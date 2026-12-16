@@ -6,10 +6,8 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
-)
 
-const (
-	requestID = "X-Request-ID"
+	"github.com/surajit20107/olx-api/internal/middleware"
 )
 
 type listing struct {
@@ -37,7 +35,7 @@ func NewListingsHandler(db *sql.DB, logger *slog.Logger) *ListingsHandler {
 func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 	// request scoped context
 	ctx := r.Context()
-	requestId := ctx.Value(requestID).(string)
+	requestId := middleware.GetRequestIdFromContext(ctx)
 
 	rows, err := lh.db.QueryContext(ctx,
 		`SELECT id, title, description, price, city, created_at
@@ -87,7 +85,8 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 func (lh ListingsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	// request scoped context
 	ctx := r.Context()
-	requestId := ctx.Value(requestID).(string)
+	requestId := middleware.GetRequestIdFromContext(ctx)
+
 	// Get the listing ID from the URL path
 	id := r.PathValue("id")
 

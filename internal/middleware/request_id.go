@@ -7,8 +7,11 @@ import (
 	"github.com/google/uuid"
 )
 
+type contextKey int
+
 const (
-	requestID = "X-Request-ID"
+	requestIDKey contextKey = iota
+	requestID = "X-Request-Id"
 )
 
 func RequestId(next http.Handler) http.Handler {
@@ -19,7 +22,12 @@ func RequestId(next http.Handler) http.Handler {
 		}
 
 		w.Header().Add(requestID, id)
-		ctx := context.WithValue(r.Context(), requestID, id)
+		ctx := context.WithValue(r.Context(), requestIDKey, id)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+func GetRequestIdFromContext(ctx context.Context) string {
+	requestId := ctx.Value(requestIDKey).(string)
+	return requestId
 }
