@@ -5,20 +5,11 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
-	"time"
 
+	"github.com/surajit20107/olx-api/internal/dto"
 	"github.com/surajit20107/olx-api/internal/httpx"
 	"github.com/surajit20107/olx-api/internal/middleware"
 )
-
-type listing struct {
-	ID          string    `json:"id"`
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	Price       int64     `json:"price"`
-	City        string    `json:"city"`
-	CreatedAt   time.Time `json:"created_at"`
-}
 
 type ListingsHandler struct {
 	db     *sql.DB
@@ -53,11 +44,11 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	// Initialize a slice to hold the listings
-	listings := []listing{}
+	listings := []dto.ListingResponseDto{}
 
 	// Iterate over the rows and scan each row into a listing struct
 	for rows.Next() {
-		var l listing
+		var l dto.ListingResponseDto
 
 		// Scan the row into the listing struct
 		if err := rows.Scan(&l.ID, &l.Title, &l.Description, &l.Price, &l.City, &l.CreatedAt); err != nil {
@@ -102,11 +93,12 @@ func (lh ListingsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// create a new listing
 func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	requestId := middleware.GetRequestIdFromContext(ctx)
 
-	var reqBody listing
+	var reqBody dto.CreateListingDto
 	if err := json.NewDecoder(r.Body).Decode(&reqBody); err != nil {
 		lh.logger.Error("Error parsing request body", "request_id", requestId, "error", err)
 		httpx.Error(w, http.StatusBadRequest, "invalid request", httpx.CodeMalformedJSON)
@@ -116,7 +108,7 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	row := lh.db.QueryRowContext(ctx, `
 	INSERT INTO listings (title, description, price, city)
 	VALUES ($1, $2, $3, $4) RETURNING id`,
-	reqBody.Title, reqBody.Description, reqBody.Price, reqBody.City)
+		reqBody.Title, reqBody.Description, reqBody.Price, reqBody.City)
 
 	var createdListingID string
 
