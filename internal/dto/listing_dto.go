@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 type CreateListingRequestDto struct {
@@ -46,14 +47,15 @@ func (req CreateListingRequestDto) CreateListingValidation() error {
 	// Title validation
 	fieldName = "title"
 	var title string = strings.TrimSpace(req.Title)
+	var count int = utf8.RuneCountInString(title)
 
 	if title == "" {
 		return &ValidationError{Field: fieldName, Message: "must not be empty"}
 	}
-	if len(title) < 3 {
+	if count < 3 {
 		return &ValidationError{Field: fieldName, Message: "must be atleast 3 characters long"}
 	}
-	if len(title) > 120 {
+	if count > 120 {
 		return &ValidationError{Field: fieldName, Message: "must not exceed 120 characters"}
 	}
 
