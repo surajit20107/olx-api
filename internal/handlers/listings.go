@@ -3,6 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -102,6 +103,13 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&reqBody); err != nil {
 		lh.logger.Error("Error parsing request body", "request_id", requestId, "error", err)
 		httpx.Error(w, http.StatusBadRequest, "invalid request", httpx.CodeMalformedJSON)
+		return
+	}
+
+	if err := reqBody.CreateListingValidation(); err != nil {
+		var fields *dto.ValidationError
+		errors.As(err, &fields)
+		httpx.ValidationError(w, http.StatusBadRequest, err.Error(), httpx.CodeValidationFailed, fields.Field)
 		return
 	}
 
