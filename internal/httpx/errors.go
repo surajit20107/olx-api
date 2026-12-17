@@ -14,6 +14,7 @@ type ErrorCode struct {
 var (
 	CodeInvalidID        = ErrorCode{errorCode("invalid_id")}
 	CodeInternalError    = ErrorCode{errorCode("internal_error")}
+	CodeBadRequest       = ErrorCode{errorCode("bad_request")}
 	CodeNotFound         = ErrorCode{errorCode("not_found")}
 	CodeMalformedJSON    = ErrorCode{errorCode("malformed_json")}
 	CodeValidationFailed = ErrorCode{errorCode("validation_failed")}

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/google/uuid"
 	"github.com/surajit20107/olx-api/internal/dto"
 	"github.com/surajit20107/olx-api/internal/httpx"
 	"github.com/surajit20107/olx-api/internal/middleware"
@@ -82,6 +83,12 @@ func (lh ListingsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	// Get the listing ID from the URL path
 	id := r.PathValue("id")
+
+	if _, err := uuid.Parse(id); err != nil {
+		lh.logger.Error("invalid listing id", "listing_id", id, "request_id", requestId, "error", err)
+		httpx.Error(w, http.StatusBadRequest, "Invalid listing ID", httpx.CodeBadRequest)
+		return
+	}
 
 	_, err := lh.db.ExecContext(ctx, `DELETE FROM listings WHERE id = $1`, id)
 
