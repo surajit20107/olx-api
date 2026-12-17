@@ -199,7 +199,7 @@ All errors use the same envelope:
 | `malformed_json` | Request body is not valid JSON |
 | `validation_failed` | Request body failed validation |
 | `internal_error` | Unexpected server error |
-| `invalid_id` | ID format is invalid |
+| `bad_request` | Request is invalid, e.g. bad listing ID |
 | `not_found` | Resource not found |
 | `unauthorized` | Authentication required |
 | `forbidden` | Access denied |
