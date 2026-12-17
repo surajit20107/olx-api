@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/surajit20107/olx-api/internal/dto"
@@ -112,6 +113,10 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "invalid request", httpx.CodeMalformedJSON)
 		return
 	}
+
+	reqBody.Title = strings.TrimSpace(reqBody.Title)
+	reqBody.Description = strings.TrimSpace(reqBody.Description)
+	reqBody.City = strings.TrimSpace(reqBody.City)
 
 	if err := reqBody.CreateListingValidation(); err != nil {
 		var fields *dto.ValidationError
