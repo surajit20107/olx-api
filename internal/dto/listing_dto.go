@@ -2,11 +2,16 @@ package dto
 
 import "time"
 
-type CreateListingDto struct {
+type CreateListingRequestDto struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	Price       int64  `json:"price"`
 	City        string `json:"city"`
+}
+
+type CreateListingResponsetDto struct {
+	ID        string    `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type ListingResponseDto struct {

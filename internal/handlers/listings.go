@@ -98,7 +98,7 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	requestId := middleware.GetRequestIdFromContext(ctx)
 
-	var reqBody dto.CreateListingDto
+	var reqBody dto.CreateListingRequestDto
 	if err := json.NewDecoder(r.Body).Decode(&reqBody); err != nil {
 		lh.logger.Error("Error parsing request body", "request_id", requestId, "error", err)
 		httpx.Error(w, http.StatusBadRequest, "invalid request", httpx.CodeMalformedJSON)
@@ -107,12 +107,12 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	row := lh.db.QueryRowContext(ctx, `
 	INSERT INTO listings (title, description, price, city)
-	VALUES ($1, $2, $3, $4) RETURNING id`,
-		reqBody.Title, reqBody.Description, reqBody.Price, reqBody.City)
+	VALUES ($1, $2, $3, $4) RETURNING id, created_at`,
+	reqBody.Title, reqBody.Description, reqBody.Price, reqBody.City)
 
-	var createdListingID string
+	var response dto.CreateListingResponsetDto
 
-	if err := row.Scan(&createdListingID); err != nil {
+	if err := row.Scan(&response.ID, &response.CreatedAt); err != nil {
 		lh.logger.Error("Error creating listing", "request_id", requestId, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "internal server error", httpx.CodeInternalError)
 		return
@@ -120,7 +120,5 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	_ = json.NewEncoder(w).Encode(map[string]string{
-		"id": createdListingID,
-	})
+	_ = json.NewEncoder(w).Encode(response)
 }
