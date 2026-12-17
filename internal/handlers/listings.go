@@ -107,12 +107,12 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	row := lh.db.QueryRowContext(ctx, `
 	INSERT INTO listings (title, description, price, city)
-	VALUES ($1, $2, $3, $4) RETURNING id, created_at`,
+	VALUES ($1, $2, $3, $4) RETURNING id, title, created_at`,
 	reqBody.Title, reqBody.Description, reqBody.Price, reqBody.City)
 
 	var response dto.CreateListingResponsetDto
 
-	if err := row.Scan(&response.ID, &response.CreatedAt); err != nil {
+	if err := row.Scan(&response.ID, &response.Title, &response.CreatedAt); err != nil {
 		lh.logger.Error("Error creating listing", "request_id", requestId, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "internal server error", httpx.CodeInternalError)
 		return
