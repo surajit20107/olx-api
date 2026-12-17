@@ -43,33 +43,35 @@ func (e *ValidationError) Error() string {
 // Validate request body before creating listing
 func (req CreateListingRequestDto) CreateListingValidation() error {
 	var fieldName string // currently validating field name
+	var lengthCount int // currently validating field length
 
 	// Title validation
 	fieldName = "title"
 	var title string = strings.TrimSpace(req.Title)
-	var count int = utf8.RuneCountInString(title)
+	lengthCount = utf8.RuneCountInString(title)
 
 	if title == "" {
 		return &ValidationError{Field: fieldName, Message: "must not be empty"}
 	}
-	if count < 3 {
+	if lengthCount < 3 {
 		return &ValidationError{Field: fieldName, Message: "must be atleast 3 characters long"}
 	}
-	if count > 120 {
+	if lengthCount > 120 {
 		return &ValidationError{Field: fieldName, Message: "must not exceed 120 characters"}
 	}
 
 	// Description validation
 	fieldName = "description"
 	var description string = strings.TrimSpace(req.Description)
+	lengthCount = utf8.RuneCountInString(description)
 
 	if description == "" {
 		return &ValidationError{Field: fieldName, Message: "must not be empty"}
 	}
-	if len(description) < 10 {
+	if lengthCount < 10 {
 		return &ValidationError{Field: fieldName, Message: "must be at least 10 characters long"}
 	}
-	if len(description) > 1000 {
+	if lengthCount > 1000 {
 		return &ValidationError{Field: fieldName, Message: "must not exceed 1000 characters"}
 	}
 
@@ -81,14 +83,15 @@ func (req CreateListingRequestDto) CreateListingValidation() error {
 	// City validation
 	fieldName = "city"
 	var city string = strings.TrimSpace(req.City)
+	lengthCount = utf8.RuneCountInString(city)
 
 	if city == "" {
 		return &ValidationError{Field: fieldName, Message: "must not be empty"}
 	}
-	if len(city) < 2 {
+	if lengthCount < 2 {
 		return &ValidationError{Field: "city", Message: "must be at least 2 characters long"}
 	}
-	if len(city) > 100 {
+	if lengthCount > 100 {
 		return &ValidationError{Field: "city", Message: "must not exceed 100 characters"}
 	}
 
