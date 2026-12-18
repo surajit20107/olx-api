@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
@@ -27,17 +28,61 @@ func NewListingsHandler(db *sql.DB, logger *slog.Logger) *ListingsHandler {
 	}
 }
 
+const (
+	defaultLimit = 20
+	maxLimit     = 50
+)
+
 // fetch listings from db
 func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 	// request scoped context
 	ctx := r.Context()
 	requestId := middleware.GetRequestIdFromContext(ctx)
 
+	var limit int = defaultLimit // Rows per page
+	if v := r.URL.Query().Get("limit"); v != "" {
+		num, err := strconv.Atoi(v)
+
+		// Check the provided limit is a positive integer
+		if err != nil || num < 1 {
+			httpx.Error(w, http.StatusBadRequest, "limit must be a positive integer", httpx.CodeBadRequest)
+			return
+		}
+
+		// Make sure provided limit doesn't exceed the max limit
+		if num > maxLimit {
+			num = maxLimit
+		}
+
+		limit = num
+	}
+
+	var offset int = 0 // Rows to skip
+	if v := r.URL.Query().Get("offset"); v != "" {
+		num, err := strconv.Atoi(v)
+
+		// Provided must not a negetive number
+		if err != nil || num < 0 {
+			httpx.Error(w, http.StatusBadRequest, "offset must be a non-negative integer", httpx.CodeBadRequest)
+			return
+		}
+
+		offset = num
+	}
+
+	var total int
+	if err := lh.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM listings`).Scan(&total); err != nil {
+		lh.logger.Error("Error counting listings", "request_id", requestId, "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "Something went wrong", httpx.CodeInternalError)
+		return
+	}
+
+	// Fetch pages from database
 	rows, err := lh.db.QueryContext(ctx,
 		`SELECT id, title, description, price, city, created_at
 			FROM listings
 			ORDER BY created_at DESC
-			LIMIT 50`)
+			LIMIT $1 OFFSET $2`, limit+1, offset)
 
 	if err != nil {
 		lh.logger.Error("Error fetching listings", "request_id", requestId, "error", err)
@@ -48,7 +93,7 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	// Initialize a slice to hold the listings
-	listings := []dto.ListingResponseDto{}
+	listings := make([]dto.ListingResponseDto, 0, limit)
 
 	// Iterate over the rows and scan each row into a listing struct
 	for rows.Next() {
@@ -72,9 +117,24 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	hasMore := len(listings) > limit
+	if hasMore {
+		listings = listings[:limit]
+	}
+
+	resp := dto.ListingsPageResponse{
+		Data: listings,
+		Meta: dto.PageMeta{
+			Total:  total,
+			Limit:  limit,
+			Offset: offset,
+			HasMore: hasMore,
+		},
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(listings)
+	json.NewEncoder(w).Encode(resp)
 }
 
 // delete a listing from db

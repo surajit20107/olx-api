@@ -29,6 +29,18 @@ type ListingResponseDto struct {
 	CreatedAt   time.Time `json:"created_at"`
 }
 
+type ListingsPageResponse struct {
+	Data []ListingResponseDto `json:"data"`
+	Meta PageMeta             `json:"meta"`
+}
+
+type PageMeta struct {
+	Total  int `json:"total"`
+	Limit  int `json:"limit"`
+	Offset int `json:"offset"`
+	HasMore bool `json:"has_more`
+}
+
 type ValidationError struct {
 	Field   string
 	Message string
@@ -43,7 +55,7 @@ func (e *ValidationError) Error() string {
 // Validate request body before creating listing
 func (req CreateListingRequestDto) CreateListingValidation() error {
 	var fieldName string // currently validating field name
-	var lengthCount int // currently validating field length
+	var lengthCount int  // currently validating field length
 
 	// Title validation
 	fieldName = "title"
