@@ -35,10 +35,10 @@ type ListingsPageResponse struct {
 }
 
 type PageMeta struct {
-	Total  int `json:"total"`
-	Limit  int `json:"limit"`
-	Offset int `json:"offset"`
-	HasMore bool `json:"has_more`
+	Total   int  `json:"total"`
+	Limit   int  `json:"limit"`
+	Offset  int  `json:"offset"`
+	HasMore bool `json:"has_more"`
 }
 
 type ValidationError struct {

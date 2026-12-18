@@ -125,9 +125,9 @@ func (lh ListingsHandler) List(w http.ResponseWriter, r *http.Request) {
 	resp := dto.ListingsPageResponse{
 		Data: listings,
 		Meta: dto.PageMeta{
-			Total:  total,
-			Limit:  limit,
-			Offset: offset,
+			Total:   total,
+			Limit:   limit,
+			Offset:  offset,
 			HasMore: hasMore,
 		},
 	}
