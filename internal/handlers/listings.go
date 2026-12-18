@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -107,9 +108,23 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	requestId := middleware.GetRequestIdFromContext(ctx)
 
+	// Bound the body size so a malformed/hostile payload can't exhaust memory
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20) // 1 MB
+
 	var reqBody dto.CreateListingRequestDto
-	if err := json.NewDecoder(r.Body).Decode(&reqBody); err != nil {
+
+	dec := json.NewDecoder(r.Body)
+
+	if err := dec.Decode(&reqBody); err != nil {
 		lh.logger.Error("Error parsing request body", "request_id", requestId, "error", err)
+		httpx.Error(w, http.StatusBadRequest, "invalid request", httpx.CodeMalformedJSON)
+		return
+	}
+
+	// Reject anything after the first JSON value (trailing JSON, garbage, etc.).
+	// A clean body returns io.EOF here; anything else means there was extra data.
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
+		lh.logger.Error("Trailing data in request body", "request_id", requestId, "error", err)
 		httpx.Error(w, http.StatusBadRequest, "invalid request", httpx.CodeMalformedJSON)
 		return
 	}
@@ -128,7 +143,7 @@ func (lh ListingsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	row := lh.db.QueryRowContext(ctx, `
 	INSERT INTO listings (title, description, price, city)
 	VALUES ($1, $2, $3, $4) RETURNING id, title, created_at`,
-	reqBody.Title, reqBody.Description, reqBody.Price, reqBody.City)
+		reqBody.Title, reqBody.Description, reqBody.Price, reqBody.City)
 
 	var response dto.CreateListingResponsetDto
 
