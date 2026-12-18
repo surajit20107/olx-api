@@ -5,6 +5,7 @@ A small REST API for a classified listings service, written in Go. It stores lis
 ## Features
 
 - Create, list, and delete listings
+- Offset pagination on the listings endpoint
 - Request validation with clear field-level error messages
 - Consistent JSON error responses
 - Request ID middleware (`X-Request-Id`) for tracing
@@ -63,11 +64,11 @@ ENV=development
 DATABASE_URL=postgres://user:password@localhost:5432/olx?sslmode=disable
 ```
 
-| Variable | Description | Required |
-| --- | --- | --- |
-| `PORT` | Port the HTTP server listens on | Yes |
-| `ENV` | Application environment (e.g. `development`, `production`) | Yes |
-| `DATABASE_URL` | PostgreSQL connection string | Yes |
+| Variable       | Description                                                | Required |
+| -------------- | ---------------------------------------------------------- | -------- |
+| `PORT`         | Port the HTTP server listens on                            | Yes      |
+| `ENV`          | Application environment (e.g. `development`, `production`) | Yes      |
+| `DATABASE_URL` | PostgreSQL connection string                               | Yes      |
 
 The application stops on startup if any required variable is missing.
 
@@ -116,25 +117,51 @@ Response `200 OK`:
 ### List listings
 
 ```
-GET /listings
+GET /listings?limit=20&offset=0
 ```
 
-Returns up to 50 listings, newest first.
+Returns listings, newest first, with offset pagination.
+
+Query parameters:
+
+| Parameter | Default | Rules                                                   | Description   |
+| --------- | ------- | ------------------------------------------------------- | ------------- |
+| `limit`   | `20`    | Positive integer. Values above `50` are reduced to `50` | Rows per page |
+| `offset`  | `0`     | Non-negative integer                                    | Rows to skip  |
+
+A missing parameter uses its default. An invalid value returns `400 Bad Request` with code `bad_request`.
 
 Response `200 OK`:
 
 ```json
-[
-  {
-    "id": "3f7c1a9e-8c2b-4c4b-9f1a-1b2c3d4e5f6a",
-    "title": "iPhone 13 - 128GB",
-    "description": "Excellent condition, no scratches, battery health 89%.",
-    "price": 28000,
-    "city": "Kolkata",
-    "created_at": "2026-12-17T10:00:00Z"
+{
+  "data": [
+    {
+      "id": "3f7c1a9e-8c2b-4c4b-9f1a-1b2c3d4e5f6a",
+      "title": "iPhone 13 - 128GB",
+      "description": "Excellent condition, no scratches, battery health 89%.",
+      "price": 28000,
+      "city": "Kolkata",
+      "created_at": "2026-12-17T10:00:00Z"
+    }
+  ],
+  "meta": {
+    "total": 50,
+    "limit": 20,
+    "offset": 0,
+    "has_more": true
   }
-]
+}
 ```
+
+`meta` fields:
+
+| Field      | Description                                   |
+| ---------- | --------------------------------------------- |
+| `total`    | Total number of listings                      |
+| `limit`    | Limit used for this page                      |
+| `offset`   | Offset used for this page                     |
+| `has_more` | `true` if more listings exist after this page |
 
 ### Create a listing
 
@@ -156,12 +183,12 @@ Request body:
 
 Validation rules:
 
-| Field | Rules |
-| --- | --- |
-| `title` | Required, 3 to 120 characters |
-| `description` | Required, 10 to 1000 characters |
-| `price` | Required, must be greater than 0 |
-| `city` | Required, 2 to 100 characters |
+| Field         | Rules                            |
+| ------------- | -------------------------------- |
+| `title`       | Required, 3 to 120 characters    |
+| `description` | Required, 10 to 1000 characters  |
+| `price`       | Required, must be greater than 0 |
+| `city`        | Required, 2 to 100 characters    |
 
 Response `201 Created`:
 
@@ -194,28 +221,28 @@ All errors use the same envelope:
 }
 ```
 
-| Code | Meaning |
-| --- | --- |
-| `malformed_json` | Request body is not valid JSON |
-| `validation_failed` | Request body failed validation |
-| `internal_error` | Unexpected server error |
-| `bad_request` | Request is invalid, e.g. bad listing ID |
-| `not_found` | Resource not found |
-| `unauthorized` | Authentication required |
-| `forbidden` | Access denied |
-| `conflict` | Resource conflict |
-| `rate_limited` | Too many requests |
+| Code                | Meaning                                 |
+| ------------------- | --------------------------------------- |
+| `malformed_json`    | Request body is not valid JSON          |
+| `validation_failed` | Request body failed validation          |
+| `internal_error`    | Unexpected server error                 |
+| `bad_request`       | Request is invalid, e.g. bad listing ID |
+| `not_found`         | Resource not found                      |
+| `unauthorized`      | Authentication required                 |
+| `forbidden`         | Access denied                           |
+| `conflict`          | Resource conflict                       |
+| `rate_limited`      | Too many requests                       |
 
 ## Makefile Targets
 
-| Target | Description |
-| --- | --- |
-| `make dev_build` | Build the API binary for development |
-| `make run` | Build and run the API |
-| `make prod_build` | Build the API with production optimizations |
-| `make deploy` | Build for production and run |
-| `make migrate-up` | Apply all migrations |
-| `make migrate-down` | Roll back the last migration |
+| Target              | Description                                 |
+| ------------------- | ------------------------------------------- |
+| `make dev_build`    | Build the API binary for development        |
+| `make run`          | Build and run the API                       |
+| `make prod_build`   | Build the API with production optimizations |
+| `make deploy`       | Build for production and run                |
+| `make migrate-up`   | Apply all migrations                        |
+| `make migrate-down` | Roll back the last migration                |
 
 ## Middleware
 
